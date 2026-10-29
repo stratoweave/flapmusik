@@ -83,7 +83,7 @@ be used to start flapkusik with UDP-Notif enabled and RESTCONF on
 
 Its values are baked in for one particular physical setup — router `10.99.0.13`,
 source interface `GigabitEthernet0/0/0/0`, intent in `r.xml`. Edit those (and the
-`--udp-notif-*` flags) to match the router and segment you bridged onto; see
+`--udp-notif.*` flags) to match the router and segment you bridged onto; see
 [Enabling it](../../README.md#enabling-it) in the main README for the full flag
 reference.
 

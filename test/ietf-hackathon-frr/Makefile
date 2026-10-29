@@ -35,8 +35,8 @@ copy:
 
 run:
 	docker exec -it $(TESTENV)-sweave /flapmusik /netinfra.xml \
-		--udp-notif-receiver-address 172.100.61.10 \
-		--udp-notif-source-interface MgmtEth0/RP0/CPU0/0
+		--udp-notif.receiver-address 172.100.61.10 \
+		--udp-notif.source-interface MgmtEth0/RP0/CPU0/0
 
 state:
 	curl -fsS -H 'Accept: application/yang-data+json' \

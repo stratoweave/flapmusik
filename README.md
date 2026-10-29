@@ -172,23 +172,23 @@ The relevant flags:
 
 | Flag | Default | Meaning |
 | --- | --- | --- |
-| `--udp-notif-receiver-address <addr>` | *(unset)* | Address IOS XR uses to reach flapmusik. **Setting it enables UDP-Notif.** |
-| `--udp-notif-listen-address <addr>` | `0.0.0.0` | Local address the UDP listener binds. |
-| `--udp-notif-source-interface <if>` | *(none)* | IOS XR interface the datagrams are sourced from (so they route back). |
-| `--udp-notif-max-segment-size <n>` | `1232` | Max UDP-Notif datagram segment size. |
+| `--udp-notif.receiver-address <addr>` | *(unset)* | Address IOS XR uses to reach flapmusik. **Setting it enables UDP-Notif.** |
+| `--udp-notif.listen-address <addr>` | `0.0.0.0` | Local address the UDP listener binds. |
+| `--udp-notif.source-interface <if>` | *(none)* | IOS XR interface the datagrams are sourced from (so they route back). |
+| `--udp-notif.max-segment-size <n>` | `1232` | Max UDP-Notif datagram segment size. |
 
 Example (from [`start.sh`](start.sh), a physical router on `10.99.0.13`):
 
 ```sh
-out/bin/flapmusik --http-port 18080 --netconf-port 1830 \
-  --udp-notif-listen-address 10.99.0.13 \
-  --udp-notif-receiver-address 10.99.0.13 \
-  --udp-notif-source-interface GigabitEthernet0/0/0/0 \
+out/bin/flapmusik --http.port 18080 --netconf.port 1830 \
+  --udp-notif.listen-address 10.99.0.13 \
+  --udp-notif.receiver-address 10.99.0.13 \
+  --udp-notif.source-interface GigabitEthernet0/0/0/0 \
   r.xml
 ```
 
-RESTCONF on `--http-port` exposes the aggregated service state; flapmusik itself
-speaks NETCONF northbound on `--netconf-port`.
+RESTCONF on `--http.port` exposes the aggregated service state; flapmusik itself
+speaks NETCONF northbound on `--netconf.port`.
 
 ### Watching session state
 
@@ -211,7 +211,7 @@ downloads, and compiles the service schema straight from the server.
 ```
 
 It expects flapmusik's NETCONF northbound on `127.0.0.1:1830` (the
-`--netconf-port 1830` above) and `ncurl` on `$PATH` or in a sibling
+`--netconf.port 1830` above) and `ncurl` on `$PATH` or in a sibling
 `../stratoweave` checkout; override with `NCURL`, `FLAPMUSIK_HOST`, and
 `FLAPMUSIK_NETCONF_PORT`.
 
