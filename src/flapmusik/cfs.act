@@ -109,7 +109,7 @@ actor EbgpPeerTransform(path: ttt.Path,
                             session_state = peer.state.session_state
         push_state(session_state)
 
-    def on_conf(conf: y_0.netinfra__netinfra__ebgp_peer_entry):
+    def on_conf(conf: y_0.netinfra__netinfra__ebgp_peer_entry, linked: gdata.Node):
         router = conf.router
         peer_address = conf.peer_address
         dst = y_1_oper.dst(lambda r, e: on_rfs_state(r, e, router, peer_address))

@@ -28,22 +28,22 @@ class BaseConfig(ttt.RFSFunction):
         """Return the modeled input type for this transform"""
         return stratoweave_rfs__rfs__base_config
 
-    mut def transform_wrapper(self, i: ygdata.Node, device_info: ttt.DeviceInfo, memory: ?ygdata.Node, dynstate: ?ygdata.Node) -> (ygdata.Node, ?ygdata.Node):
+    mut def transform_wrapper(self, i: ygdata.Node, device_info: ttt.DeviceInfo, memory: ?ygdata.Node=None, dynstate: ?ygdata.Node=None, prev_output: ?ygdata.Node=None) -> (ygdata.Node, ?ygdata.Node):
         """Wrap the user provided transform method to convert from gdata to
         modeled input and back to gdata
         """
         modeled_input = stratoweave_rfs__rfs__base_config.from_gdata(i)
 
-        return self.transform(modeled_input, device_info).to_gdata(), None
+        return self.transform(modeled_input, device_info).to_gdata(prev_output if isinstance(prev_output, ygdata.Container) else None), None
 
-    mut def transform_xml(self, i: xml.Node, device_info: ttt.DeviceInfo, memory: ?ygdata.Node, dynstate: ?ygdata.Node) -> (ygdata.Node, ?ygdata.Node):
+    mut def transform_xml(self, i: xml.Node, device_info: ttt.DeviceInfo, memory: ?ygdata.Node=None, dynstate: ?ygdata.Node=None, prev_output: ?ygdata.Node=None) -> (ygdata.Node, ?ygdata.Node):
         """Wrap the user provided transform method to convert from XML to
         modeled input and return gdata
         """
         gdata_input = yxml.from_xml(SRC_DNODE, i, loose=True, root_path=['stratoweave-rfs:rfs', 'flapmusik-rfs:base-config'])
         modeled_input = stratoweave_rfs__rfs__base_config.from_gdata(gdata_input)
 
-        return self.transform(modeled_input, device_info).to_gdata(), None
+        return self.transform(modeled_input, device_info).to_gdata(prev_output if isinstance(prev_output, ygdata.Container) else None), None
 
 class PeeringInterface(ttt.RFSFunction):
     transform: mut(stratoweave_rfs__rfs__peering_interface_entry, ttt.DeviceInfo) -> yadata.MNode
@@ -53,22 +53,22 @@ class PeeringInterface(ttt.RFSFunction):
         """Return the modeled input type for this transform"""
         return stratoweave_rfs__rfs__peering_interface_entry
 
-    mut def transform_wrapper(self, i: ygdata.Node, device_info: ttt.DeviceInfo, memory: ?ygdata.Node, dynstate: ?ygdata.Node) -> (ygdata.Node, ?ygdata.Node):
+    mut def transform_wrapper(self, i: ygdata.Node, device_info: ttt.DeviceInfo, memory: ?ygdata.Node=None, dynstate: ?ygdata.Node=None, prev_output: ?ygdata.Node=None) -> (ygdata.Node, ?ygdata.Node):
         """Wrap the user provided transform method to convert from gdata to
         modeled input and back to gdata
         """
         modeled_input = stratoweave_rfs__rfs__peering_interface_entry.from_gdata(i)
 
-        return self.transform(modeled_input, device_info).to_gdata(), None
+        return self.transform(modeled_input, device_info).to_gdata(prev_output if isinstance(prev_output, ygdata.Container) else None), None
 
-    mut def transform_xml(self, i: xml.Node, device_info: ttt.DeviceInfo, memory: ?ygdata.Node, dynstate: ?ygdata.Node) -> (ygdata.Node, ?ygdata.Node):
+    mut def transform_xml(self, i: xml.Node, device_info: ttt.DeviceInfo, memory: ?ygdata.Node=None, dynstate: ?ygdata.Node=None, prev_output: ?ygdata.Node=None) -> (ygdata.Node, ?ygdata.Node):
         """Wrap the user provided transform method to convert from XML to
         modeled input and return gdata
         """
         gdata_input = yxml.from_xml(SRC_DNODE, i, loose=True, root_path=['stratoweave-rfs:rfs', 'flapmusik-rfs:peering-interface'])
         modeled_input = stratoweave_rfs__rfs__peering_interface_entry.from_gdata(gdata_input)
 
-        return self.transform(modeled_input, device_info).to_gdata(), None
+        return self.transform(modeled_input, device_info).to_gdata(prev_output if isinstance(prev_output, ygdata.Container) else None), None
 
 class EbgpPeer(ttt.RFSFunction):
     transform: mut(stratoweave_rfs__rfs__ebgp_peer_entry, ttt.DeviceInfo) -> yadata.MNode
@@ -88,19 +88,19 @@ class EbgpPeer(ttt.RFSFunction):
         """Create modeled operational state for this transform path"""
         return stratoweave_rfs__rfs__ebgp_peer_entry__oper.from_gdata(ttt.path_key_data(path))
 
-    mut def transform_wrapper(self, i: ygdata.Node, device_info: ttt.DeviceInfo, memory: ?ygdata.Node, dynstate: ?ygdata.Node) -> (ygdata.Node, ?ygdata.Node):
+    mut def transform_wrapper(self, i: ygdata.Node, device_info: ttt.DeviceInfo, memory: ?ygdata.Node=None, dynstate: ?ygdata.Node=None, prev_output: ?ygdata.Node=None) -> (ygdata.Node, ?ygdata.Node):
         """Wrap the user provided transform method to convert from gdata to
         modeled input and back to gdata
         """
         modeled_input = stratoweave_rfs__rfs__ebgp_peer_entry.from_gdata(i)
 
-        return self.transform(modeled_input, device_info).to_gdata(), None
+        return self.transform(modeled_input, device_info).to_gdata(prev_output if isinstance(prev_output, ygdata.Container) else None), None
 
-    mut def transform_xml(self, i: xml.Node, device_info: ttt.DeviceInfo, memory: ?ygdata.Node, dynstate: ?ygdata.Node) -> (ygdata.Node, ?ygdata.Node):
+    mut def transform_xml(self, i: xml.Node, device_info: ttt.DeviceInfo, memory: ?ygdata.Node=None, dynstate: ?ygdata.Node=None, prev_output: ?ygdata.Node=None) -> (ygdata.Node, ?ygdata.Node):
         """Wrap the user provided transform method to convert from XML to
         modeled input and return gdata
         """
         gdata_input = yxml.from_xml(SRC_DNODE, i, loose=True, root_path=['stratoweave-rfs:rfs', 'flapmusik-rfs:ebgp-peer'])
         modeled_input = stratoweave_rfs__rfs__ebgp_peer_entry.from_gdata(gdata_input)
 
-        return self.transform(modeled_input, device_info).to_gdata(), None
+        return self.transform(modeled_input, device_info).to_gdata(prev_output if isinstance(prev_output, ygdata.Container) else None), None

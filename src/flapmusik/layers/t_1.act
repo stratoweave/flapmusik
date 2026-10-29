@@ -6,8 +6,8 @@ import logging
 
 import stratoweave.device as swdev
 import stratoweave.ttt as ttt
+import yang.adata as yadata
 import yang.gdata as ygdata
-import flapmusik.layers.y_1_oper as y_1_oper
 
 import flapmusik.rfs as rfs
 
@@ -18,8 +18,7 @@ def get_ttt(lower: ?ttt.Layer, dev_registry: swdev.DeviceRegistry, log_handler: 
     return r
 
 def EbgpPeerTransformCtor(params: ttt.TransformActorParams) -> ttt.TransformActor:
-    def update_oper_type_wrapper(oper: ?y_1_oper.stratoweave_rfs__rfs__ebgp_peer_entry):
-        params.update_oper(oper.to_gdata() if oper is not None else None)
-    act = rfs.EbgpPeerTransform(params.path, update_oper_type_wrapper, params.dev!)
-    return ttt.TransformActor(lambda c, m: act.on_conf(stratoweave_rfs__rfs__ebgp_peer_entry.from_gdata(c)),
+    update_oper_wrapper = yadata.ToGdataPrevWrapper(params.update_oper)
+    act = rfs.EbgpPeerTransform(params.path, update_oper_wrapper.update, params.dev!)
+    return ttt.TransformActor(lambda c, l, m: act.on_conf(stratoweave_rfs__rfs__ebgp_peer_entry.from_gdata(c)),
                               lambda m: act.shutdown())

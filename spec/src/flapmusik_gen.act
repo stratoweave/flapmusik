@@ -1,5 +1,4 @@
 import file
-import process
 
 import stratoweave.build as swbuild
 import stratoweave.swyang as swyang
@@ -7,7 +6,6 @@ from yang.transform_filter_schema import filter_schema
 
 actor main(env):
     fc = file.FileCap(env.cap)
-    pc = process.ProcessCap(env.cap)
 
     def transform_filter_xr(dt):
         # Keep only the XR nodes that flapmusik actively uses. Without this the

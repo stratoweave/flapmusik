@@ -6,8 +6,8 @@ import logging
 
 import stratoweave.device as swdev
 import stratoweave.ttt as ttt
+import yang.adata as yadata
 import yang.gdata as ygdata
-import flapmusik.layers.y_0_oper as y_0_oper
 
 import flapmusik.cfs as cfs
 
@@ -25,8 +25,7 @@ def _build_target_links_netinfra__netinfra__ebgp_peer_entry(conf: ygdata.Node) -
         res.append(ttt.TaggedPath('router', ygdata.FNode(ygdata.Id("http://example.com/netinfra", "netinfra"), children=[ygdata.FNode(ygdata.Id("http://example.com/netinfra", "router"), children=[ygdata.FNode(ygdata.Id("http://example.com/netinfra", "name"), value_match=_v0)])])))
     return res
 def EbgpPeerTransformCtor(params: ttt.TransformActorParams) -> ttt.TransformActor:
-    def update_oper_type_wrapper(oper: ?y_0_oper.netinfra__netinfra__ebgp_peer_entry):
-        params.update_oper(oper.to_gdata() if oper is not None else None)
-    act = cfs.EbgpPeerTransform(params.path, update_oper_type_wrapper, params.lower_tree_provider)
-    return ttt.TransformActor(lambda c, m: act.on_conf(netinfra__netinfra__ebgp_peer_entry.from_gdata(c)),
+    update_oper_wrapper = yadata.ToGdataPrevWrapper(params.update_oper)
+    act = cfs.EbgpPeerTransform(params.path, update_oper_wrapper.update, params.lower_tree_provider)
+    return ttt.TransformActor(lambda c, l, m: act.on_conf(netinfra__netinfra__ebgp_peer_entry.from_gdata(c), l),
                               lambda m: act.shutdown())

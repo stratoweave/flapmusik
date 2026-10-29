@@ -27,7 +27,6 @@ session and the other hears it.
 
 import argparse
 import logging
-import net
 import std.xml as xml
 
 import yang.schema as yschema
@@ -181,7 +180,6 @@ actor Runner(env, args, logh: logging.Handler):
     var pad_gen: dict[int, int] = {}
 
     mcap = midi.MidiCap(env.cap)
-    cap = net.TCPConnectCap(net.TCPCap(net.NetCap(env.auth)))
 
     def kind_word() -> str:
         return "graceful clear" if graceful else "clear"
@@ -514,7 +512,7 @@ actor Runner(env, args, logh: logging.Handler):
     }
     dmc = DeviceMetaConfig(name="yangadeus-xrd", credentials=Credentials(username, password), type="netconf")
     dmc.address.create("primary", host, u64(port))
-    device = swdev.DeviceMgr(dev_types, cap, "yangadeus-xrd", logh, on_ready, schema_registry)
+    device = swdev.DeviceMgr(dev_types, env, "yangadeus-xrd", logh, on_ready, schema_registry)
     device.set_dmc(dmc)
     dev = device
 

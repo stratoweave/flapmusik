@@ -23,8 +23,8 @@ SRC_DNODE_CHILD_0: DContainer = DContainer(module='stratoweave-device', namespac
     DList(module='stratoweave-device', namespace='http://stratoweave.org/yang/stratoweave-device', prefix='sw-dev', name='device', key=['name'], config=True, min_elements=0, ordered_by='system', exts=[
             DExt(module='stratoweave', namespace='http://stratoweave.org/yang/stratoweave', prefix='sw', name='device-config', arg=None, exts=[])
         ], children=[
-        DLeaf(module='stratoweave-device', namespace='http://stratoweave.org/yang/stratoweave-device', prefix='sw-dev', name='name', config=True, mandatory=False, type=DTypeString(name='string', description=None, reference=None, exts=[], builtin_type='string', default=None, length=None, patterns=[])),
-        DLeaf(module='stratoweave-device', namespace='http://stratoweave.org/yang/stratoweave-device', prefix='sw-dev', name='modset_id', config=True, mandatory=False, type=DTypeString(name='string', description=None, reference=None, exts=[], builtin_type='string', default=None, length=None, patterns=[]))
+        DLeaf(module='stratoweave-device', namespace='http://stratoweave.org/yang/stratoweave-device', prefix='sw-dev', name='name', config=True, is_key=True, mandatory=False, type=DTypeString(name='string', description=None, reference=None, units=None, exts=[], builtin_type='string', default=None, length=None, patterns=[])),
+        DLeaf(module='stratoweave-device', namespace='http://stratoweave.org/yang/stratoweave-device', prefix='sw-dev', name='modset_id', config=True, is_key=False, mandatory=False, type=DTypeString(name='string', description=None, reference=None, units=None, exts=[], builtin_type='string', default=None, length=None, patterns=[]))
     ])
 ])
 
@@ -32,7 +32,7 @@ SRC_DNODE: DRoot = DRoot(
     children=[SRC_DNODE_CHILD_0],
     identities=[],
     rpcs=[],
-    module_metadata={'http://stratoweave.org/yang/stratoweave':('stratoweave', '2026-04-01'), 'http://stratoweave.org/yang/stratoweave-device':('stratoweave-device', None)},
+    module_metadata={'http://stratoweave.org/yang/stratoweave':('stratoweave', '2026-04-01', [], False), 'http://stratoweave.org/yang/stratoweave-device':('stratoweave-device', None, [], True)},
 )
 
 SRC_YANG_0: str = r"""module stratoweave {
@@ -96,6 +96,11 @@ SRC_YANG_0: str = r"""module stratoweave {
       to the linked transform target.";
     argument "path";
   }
+  extension direct-output {
+    description
+      "Substatement of sw:transform that enables a transform to generate output
+      whenever it chooses, wrapped in a transaction of its own.";
+  }
 }"""
 
 SRC_YANG_1: str = r"""module stratoweave-device {
@@ -146,12 +151,12 @@ class stratoweave_device__devices__device_entry(yadata.MNode):
     name: str
     modset_id: ?str
 
-    mut def __init__(self, name: str, modset_id: ?str) -> None:
+    mut def __init__(self, name: str, modset_id: ?str=None) -> None:
         self.name = name
         self.modset_id = modset_id
 
-    mut def to_gdata(self) -> ygdata.Node:
-        return yadata.from_adata(SRC_DNODE, self, loose=True, root_path=['stratoweave-device:devices', 'device'])
+    mut def to_gdata(self, prev: ?ygdata.Container=None) -> ygdata.Node:
+        return yadata.from_adata(SRC_DNODE, self, loose=True, root_path=['stratoweave-device:devices', 'device'], prev=prev)
 
     @staticmethod
     mut def from_gdata(n: ygdata.Node) -> stratoweave_device__devices__device_entry:
@@ -180,7 +185,7 @@ class stratoweave_device__devices__device(yadata.MKeyedList[str, stratoweave_dev
     @staticmethod
     mut def from_gdata(n: ?ygdata.List) -> list[stratoweave_device__devices__device_entry]:
         if n is not None:
-            return [stratoweave_device__devices__device_entry.from_gdata(e) for e in n.elements]
+            return [stratoweave_device__devices__device_entry.from_gdata(e) for e in n.entries()]
         return []
 
     mut def copy(self) -> stratoweave_device__devices__device:
@@ -201,8 +206,8 @@ class stratoweave_device__devices(yadata.MNode):
     mut def __init__(self, device: list[stratoweave_device__devices__device_entry]=[]) -> None:
         self.device = stratoweave_device__devices__device(elements=device)
 
-    mut def to_gdata(self) -> ygdata.Node:
-        return yadata.from_adata(SRC_DNODE, self, loose=True, root_path=['stratoweave-device:devices'])
+    mut def to_gdata(self, prev: ?ygdata.Container=None) -> ygdata.Node:
+        return yadata.from_adata(SRC_DNODE, self, loose=True, root_path=['stratoweave-device:devices'], prev=prev)
 
     @staticmethod
     mut def from_gdata(n: ?ygdata.Node) -> stratoweave_device__devices:
@@ -222,8 +227,8 @@ class root(yadata.MNode):
     mut def __init__(self, devices: ?stratoweave_device__devices=None) -> None:
         self.devices = devices if devices is not None else stratoweave_device__devices()
 
-    mut def to_gdata(self) -> ygdata.Node:
-        return yadata.from_adata(SRC_DNODE, self, loose=True)
+    mut def to_gdata(self, prev: ?ygdata.Container=None) -> ygdata.Node:
+        return yadata.from_adata(SRC_DNODE, self, loose=True, prev=prev)
 
     @staticmethod
     mut def from_gdata(n: ?ygdata.Node) -> root:
@@ -251,7 +256,8 @@ def _one(n: ?ygdata.Node, what: str) -> ygdata.Node:
     """The one entry of a list on a delivery's spine."""
     if isinstance(n, ygdata.List):
         if len(n.elements) == 1:
-            return n.elements[0]
+            for e in n.elements.values():
+                return e
     raise ValueError("a rooted delivery without its " + what + " entry")
 
 def _present(n: ?ygdata.Node) -> ?ygdata.Node:
