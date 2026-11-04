@@ -10,7 +10,8 @@ hard-resetting that neighbor's session — the graceful variant with --graceful.
 
 The keyboard does not need to be present at startup: the NETCONF session comes
 up and the neighbor map is built regardless, and yangadeus keeps looking for the
-MIDI source until it appears.
+MIDI source until it appears. With --qwerty the computer keyboard plays the
+same map, so no MIDI keyboard is needed at all.
 
     out/bin/yangadeus --host 10.99.0.13 --port 1830 --username clab --password clab@123
 
@@ -76,6 +77,14 @@ COL_OFF = 0
 COL_RED = 5
 COL_AMBER = 9
 COL_GREEN = 21
+
+# -- Computer keyboard (--qwerty) --------------------------------------------
+# Tracker layout: two piano octaves, the white keys on the bottom and top letter
+# rows and the black keys on the row above each, then the top C on `i`. The
+# key at position i plays the neighbor on MIDI note base-note + i, the same one
+# the i-th key of the controller plays.
+QWERTY_KEYS = "zsxdcvgbhnjm" + "q2w3er5t6y7u" + "i"
+QWERTY_HELP = "z s x d c v g b h n j m (lower octave), q 2 w 3 e r 5 t 6 y 7 u (upper), i (top)"
 
 
 def _collect_neighbors(node: xml.Node, local_as: ?str,
@@ -157,6 +166,7 @@ actor Runner(env, args, logh: logging.Handler):
     graceful = args.get_bool("graceful")
     all_neighbors = args.get_bool("all-neighbors")
     leds = not args.get_bool("no-leds")
+    qwerty = args.get_bool("qwerty")
     peers_csv = args.get_str("peers")
 
     # note number -> neighbor address; populated once the config is fetched.
@@ -249,6 +259,19 @@ actor Runner(env, args, logh: logging.Handler):
             print("  (not connected; ignoring {addr})", err=True)
             set_pad(idx, COL_RED, 0.9)
 
+    def play(note: int, via: str):
+        # One key press, from the MIDI keyboard or the computer keyboard. via
+        # names the computer key ("key z / "), and is "" for MIDI.
+        tag = "[{via}{note_name(note)} / note {note}]"
+        addr = note_to_addr.get(note)
+        if addr is not None:
+            print("{tag} -> {addr}")
+            send_clear(addr, note)
+        elif not mapped:
+            print("{tag} pressed — neighbor map not ready yet")
+        else:
+            print("{tag} pressed — no neighbor on this key")
+
     def on_midi(input: midi.Input, event: midi.Event):
         if event.is_error():
             print("MIDI error:", event.err)
@@ -262,15 +285,21 @@ actor Runner(env, args, logh: logging.Handler):
             return
         note = msg.data1
         if note is not None:
-            name = note_name(note)
-            addr = note_to_addr.get(note)
-            if addr is not None:
-                print("[{name} / note {note}] -> {addr}")
-                send_clear(addr, note)
-            elif not mapped:
-                print("[{name} / note {note}] pressed — neighbor map not ready yet")
-            else:
-                print("[{name} / note {note}] pressed — no neighbor on this key")
+            play(note, "")
+
+    def on_key(s: str):
+        # With the terminal out of canonical mode, each read is what one key
+        # press produced. An arrow or function key produces an escape
+        # sequence, and its letters must not count as keys: the left arrow is
+        # ESC [ D, and d is a key.
+        if s.startswith("\x1b"):
+            return
+        for ch in s:
+            idx = QWERTY_KEYS.find(ch.lower())
+            if idx >= 0:
+                play(base_note + idx, "key {ch.lower()} / ")
+            elif ch not in [" ", "\n", "\r", "\t"]:
+                print("(key {repr(ch)} plays nothing; use {QWERTY_HELP}; Ctrl-C quits)")
 
     # -- MIDI attach (keyboard may arrive later) --------------------------
     def find_kbd() -> ?midi.Endpoint:
@@ -394,7 +423,12 @@ actor Runner(env, args, logh: logging.Handler):
             desc = neighbor_desc.get(addr)
             if desc is not None:
                 extra = "  {desc}"
-            print("  {note_name(note).ljust(4)} note {note} -> {addr.ljust(18)}{extra}")
+            key = ""
+            if qwerty:
+                # Past the 25th key there is no computer key, only MIDI.
+                i = note - base_note
+                key = "key {QWERTY_KEYS[i]}  " if i < len(QWERTY_KEYS) else "       "
+            print("  {key}{note_name(note).ljust(4)} note {note} -> {addr.ljust(18)}{extra}")
         print("")
 
     def on_config(r: ?xml.Node, err: ?Exception):
@@ -520,6 +554,15 @@ actor Runner(env, args, logh: logging.Handler):
     if peers_csv != "":
         apply_static_peers(peers_csv)
 
+    # The computer keyboard plays alongside the MIDI one. Taking the terminal
+    # out of canonical mode delivers each key as it is pressed, without Enter;
+    # ISIG stays on, so Ctrl-C still quits, and the runtime restores the
+    # terminal settings on the way out.
+    if qwerty:
+        env.stdio.set_stdin(canonical=False, echo=False)
+        env.stdio.stdin_install(on_stdin=on_key)
+        print("⌨  Computer keyboard: {QWERTY_HELP}. Ctrl-C quits.")
+
     # Start looking for the keyboard (retries until it shows up).
     open_midi()
 
@@ -540,6 +583,7 @@ actor main(env):
     p.add_bool("graceful", "clear with a graceful restart instead of a hard reset")
     p.add_bool("all-neighbors", "map all neighbors including iBGP (default: eBGP only)")
     p.add_bool("no-leds", "disable Launchkey pad LED feedback (needs the DAW port free)")
+    p.add_bool("qwerty", "also play from the computer keyboard: zsxdcvgbhnjm q2w3er5t6y7u i")
     p.add_bool("verbose", "verbose logging from the NETCONF/SSH stack")
 
     try:

@@ -129,6 +129,7 @@ out/bin/yangadeus --host 10.99.0.13 --port 1830 --username clab --password clab@
 | `--graceful` | off | ask for a graceful restart, and not a hard reset |
 | `--all-neighbors` | off | map all neighbors, including iBGP (default: eBGP only) |
 | `--no-leds` | off | disable the Launchkey pad LEDs |
+| `--qwerty` | off | play from the computer keyboard as well; see below |
 | `--verbose` | off | log the NETCONF/SSH stack |
 
 `make start` runs the same command with the lab defaults. `HOST`, `PORT`,
@@ -139,6 +140,39 @@ router and port.
 Use `--peers` to show the pads without a live router. For example,
 `out/bin/yangadeus --peers 10.0.0.6,10.0.0.10,10.0.0.14` maps three keys
 immediately, and the pads light as you play.
+
+### Play from the computer keyboard
+
+`--qwerty` plays without a MIDI keyboard. You type the keys in the terminal
+that runs yangadeus. A MIDI keyboard still works at the same time.
+
+```
+   2 3   5 6 7
+  q w e r t y u i        upper octave, C4 to C5
+   s d   g h j
+  z x c v b n m          lower octave, C3 to B3
+```
+
+The keys sit as on a piano. The bottom letter row and the top letter row hold
+the white keys, and the row above each one holds the black keys. The key at
+position *i* plays the neighbor of MIDI note `--base-note` + *i*. The two
+keyboards therefore play the same map. The note names above are for the
+default base note, 48. The key map at startup shows the computer key of each
+neighbor.
+
+```sh
+out/bin/yangadeus --qwerty --host 10.99.0.13 --port 1830
+make play ARGS=--qwerty                     # in a lab under ../test/
+```
+
+yangadeus reads one key at a time from the terminal. Typed keys are not
+echoed. Ctrl-C quits, and the terminal settings come back. Arrow and function
+keys play nothing. A key with no neighbor prints the layout. Standard input
+can also be a pipe, so a script can play the keys:
+`printf zsx | out/bin/yangadeus --qwerty`.
+
+There are 25 computer keys. With `--keys` above 25, the extra neighbors are on
+the MIDI keyboard only.
 
 ### Calibrate the keyboard
 
