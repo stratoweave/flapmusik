@@ -258,7 +258,7 @@ actor Runner(env, args, logh: logging.Handler):
 
             set_pad(idx, COL_AMBER, 0.0)  # pending: hold amber until the reply
 
-            def on_reply(r: ?xml.Node, err: ?Exception):
+            def reply_received(r: ?xml.Node, err: ?Exception):
                 if err is not None:
                     print("  ✗ {kind_word()} {addr}{label} failed: {err}", err=True)
                     set_pad(idx, COL_RED, 0.9)
@@ -267,12 +267,12 @@ actor Runner(env, args, logh: logging.Handler):
                     set_pad(idx, COL_GREEN, 0.5)
 
             print("♪ {kind_word()} bgp {addr}{label}")
-            d.rpc_xml(on_reply, build_clear_rpc(addr, graceful))
+            d.rpc_xml(reply_received, build_clear_rpc(addr, graceful))
         else:
             print("  (not connected; ignoring {addr})", err=True)
             set_pad(idx, COL_RED, 0.9)
 
-    def on_midi(input: midi.Input, event: midi.Event):
+    def midi_received(input: midi.Input, event: midi.Event):
         if event.is_error():
             print("MIDI error:", event.err)
             return
@@ -324,7 +324,7 @@ actor Runner(env, args, logh: logging.Handler):
         if ep is not None:
             midi_open = True
             print("🎹 MIDI keyboard: {ep.name}")
-            midi_input = midi.Input(mcap, on_midi, source=ep)
+            midi_input = midi.Input(mcap, midi_received, source=ep)
             open_out()  # try to light the pads on the same controller
         else:
             after 2.0: open_midi()
@@ -369,7 +369,7 @@ actor Runner(env, args, logh: logging.Handler):
             print("  {note_name(note).ljust(4)} note {note} -> {addr.ljust(18)}{extra}")
         print("")
 
-    def on_config(r: ?xml.Node, err: ?Exception):
+    def config_received(r: ?xml.Node, err: ?Exception):
         if err is not None:
             print("Failed to fetch {source} config: {err}", err=True)
         elif r is not None:
@@ -457,10 +457,10 @@ actor Runner(env, args, logh: logging.Handler):
                 note_to_addr[base_note + i] = a
                 neighbor_desc[a] = "static"
                 i += 1
-        discovered = True  # keep on_ready from re-discovering over NETCONF
+        discovered = True  # keep device_connected from re-discovering over NETCONF
         show_map()
 
-    def on_ready(name: str):
+    def device_connected(name: str):
         # on_reconf fires when the device (re)connects. Discover once.
         if discovered:
             return
@@ -468,7 +468,7 @@ actor Runner(env, args, logh: logging.Handler):
         print("Connected to {host}:{port}. Fetching {source} config…")
         d = dev
         if d is not None:
-            d.rpc_xml(on_config, build_get_config(source))
+            d.rpc_xml(config_received, build_get_config(source))
 
     # -- bring up the persistent NETCONF session --------------------------
     scope = "all neighbors" if all_neighbors else "eBGP neighbors only"
@@ -485,7 +485,7 @@ actor Runner(env, args, logh: logging.Handler):
     }
     dmc = DeviceMetaConfig(name="yangadeus-xrd", credentials=Credentials(username, password), type="netconf")
     dmc.address.create("primary", host, u64(port))
-    device = swdev.DeviceMgr(dev_types, cap, "yangadeus-xrd", logh, on_ready, schema_registry)
+    device = swdev.DeviceMgr(dev_types, cap, "yangadeus-xrd", logh, device_connected, schema_registry)
     device.set_dmc(dmc)
     dev = device
 
